@@ -369,6 +369,25 @@ node build/cli.js consolidate --apply    # ejecutar
 
 Detecta pares de preferencias casi duplicadas (similitud coseno por encima del umbral de dedupe) e invalida la más débil de forma reversible, purga experiencias con soft-delete de hace más de 90 días, elimina filas vectoriales huérfanas, reconstruye el índice FTS y hace VACUUM de la base de datos.
 
+## Registro vía CLI: el comando `record`
+
+Guarda una experiencia o decisión completa directamente desde la línea de comandos, leyendo los campos como JSON por stdin. Útil para scripting, importaciones por lotes o para guardar entradas largas desde el terminal:
+
+```bash
+echo '{
+  "context": "Qué estaba pasando",
+  "action": "Qué se hizo",
+  "result": "Qué ocurrió después",
+  "success": true,
+  "type": "decision",
+  "project": "mi-proyecto",
+  "tags": "a,b,c",
+  "topic_key": "design:mi-tema"
+}' | node build/cli.js record
+```
+
+`context`, `action` y `result` son obligatorios. `success` acepta `true`/`false`; `type` por defecto es `experience`; `topic_key` actualiza (upsert) una entrada existente con la misma clave + proyecto. Escribe por la misma ruta de dedupe/upsert que la herramienta MCP `record_experience`.
+
 ## Compatibilidad de plataformas
 
 | Componente | macOS | Linux | Windows |

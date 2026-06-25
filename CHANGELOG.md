@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-06-25
+
+### Added
+
+- **`record` CLI command.** Stores a full experience or decision from stdin
+  JSON (`context`, `action`, `result`, `success`, `type`, `topic_key`, `tags`,
+  `project`), writing through the same dedupe/upsert path as the
+  `record_experience` MCP tool. Useful for scripting, batch imports, and saving
+  long entries from the command line.
+
 ## [3.0.0] - 2026-06-12
 
 Retrieval v3: budget-capped outputs, relevance-gated injection, data-quality

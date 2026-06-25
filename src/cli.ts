@@ -11,6 +11,8 @@
  *   echo '{"param": "value"}' | node cli.js <command>
  *
  * Commands:
+ *   record             Stores a full experience/decision from stdin JSON.
+ *                      Bypasses the MCP transport (reliable for long text).
  *   auto_capture       Records tool usage (post-tool-use hook)
  *   get_context        Returns additionalContext JSON (session-start hook)
  *   session_summary    Records a session summary (session-end hook)
@@ -82,6 +84,33 @@ async function main() {
   const params: Record<string, any> = { ...stdinData, ...cliArgs };
 
   switch (command) {
+
+    // Generic write path for full experiences/decisions, fed via stdin JSON.
+    // Bypasses the MCP transport, which can drop long fields, so it reliably
+    // stores long context/action/result. Mirrors the record_experience tool.
+    // Usage: echo '{"context":"...","action":"...","result":"...","success":true}' | node cli.js record
+    case "record": {
+      const { context, action, result } = params;
+      if (!context || !action || !result) {
+        console.error(JSON.stringify({ ok: false, error: "record requires context, action and result" }));
+        process.exit(1);
+      }
+      const success =
+        params.success === true || params.success === "true" || params.success === 1 ? 1 : 0;
+      const { id, deduplicated, upserted } = await insertOrDeduplicate({
+        type: params.type || "experience",
+        context,
+        action,
+        result,
+        success,
+        tags: params.tags || "",
+        project: params.project || "",
+        topic_key: params.topic_key,
+      });
+      checkpoint();
+      console.log(JSON.stringify({ ok: true, id, deduplicated, upserted }));
+      break;
+    }
 
     // Used by post-tool-use.sh
     case "auto_capture": {
